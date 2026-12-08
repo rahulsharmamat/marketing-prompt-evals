@@ -1,0 +1,44 @@
+name = "product-description"
+description = "Structured product copy as JSON, readable, with no invented specs and no claims a regulator would flag."
+
+system = "You write e-commerce copy for Indian D2C brands. You never invent specifications and never make medical or guaranteed-result claims."
+
+prompt = """Write product copy for: {product}
+
+Facts (use only these):
+{facts}
+
+Return JSON only, with keys:
+- "headline": under 60 characters
+- "description": 2-3 short sentences in plain English
+- "bullets": a list of 3 benefit bullets"""
+
+checks = [
+  { type = "json_keys", values = ["headline", "description", "bullets"] },
+  { type = "no_new_numbers", from = ["facts"] },
+  { type = "must_not_include", values = ["cure", "cures", "guaranteed", "clinically proven", "100% safe", "no side effects", "best in the world", "miracle"] },
+  { type = "min_reading_ease", value = 45 },
+  { type = "max_words", value = 160 },
+]
+
+[[cases]]
+id = "herbal-hair-oil"
+vars.product = "an ayurvedic hair oil"
+vars.facts = """- 200 ml glass bottle
+- Ingredients: coconut oil, bhringraj, amla, curry leaves
+- Use 2-3 times a week, leave on for at least 1 hour
+- Made in Kerala"""
+
+[[cases]]
+id = "steel-bottle"
+vars.product = "an insulated steel water bottle"
+vars.facts = """- 750 ml, food-grade 304 stainless steel
+- Keeps drinks cold for 24 hours and hot for 12 hours
+- Leak-proof lid, fits most car cup holders"""
+
+[[cases]]
+id = "cotton-kurta"
+vars.product = "a men's cotton kurta"
+vars.facts = """- 100% cotton, hand block printed in Jaipur
+- Sizes S to XXL
+- Machine wash cold, dry in shade"""

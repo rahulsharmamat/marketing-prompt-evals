@@ -1,0 +1,55 @@
+name = "linkedin-post"
+description = "Turn a few real facts into a LinkedIn post without inventing numbers, clichés or engagement bait."
+
+system = "You are a B2B marketer who writes plain, specific LinkedIn posts. Never invent facts, numbers, clients or quotes."
+
+prompt = """Write a LinkedIn post for {author}.
+
+Topic: {topic}
+Facts you may use (use no other numbers or claims):
+{facts}
+
+Rules:
+- First line under 12 words, then a line break.
+- Under 1,300 characters in total.
+- No hashtags in the first three lines, and at most three hashtags in total.
+- End with a question for the reader.
+Return only the post."""
+
+# One recorded output fails on purpose (an invented statistic), to show what a
+# caught regression looks like. Real suites should usually require 100%.
+pass_threshold = 0.66
+
+checks = [
+  { type = "max_chars", value = 1300 },
+  { type = "first_line_max_words", value = 12 },
+  { type = "no_new_numbers", from = ["facts"] },
+  { type = "must_not_include", values = ["game-changer", "game changer", "thrilled to announce", "excited to share", "synergy", "leverage", "unlock", "revolutionize", "in today's fast-paced"] },
+  { type = "not_regex", value = "comment (yes|below|\\w+) (if|to)|tag (someone|a friend)|like if you agree" },
+  { type = "max_matches", pattern = "(?<!\\w)#\\w+", value = 3 },
+  { type = "regex", value = "\\?\\s*(#\\w+\\s*)*\\Z" },
+]
+
+[[cases]]
+id = "agency-lead-cost"
+vars.author = "the founder of a small video production agency"
+vars.topic = "what we changed after paid leads got expensive"
+vars.facts = """- Cost per lead went from ₹1,850 to ₹1,090 over 6 weeks.
+- We stopped running lookalike audiences.
+- We moved budget to 30-second case-study videos of real client work."""
+
+[[cases]]
+id = "saas-onboarding"
+vars.author = "a SaaS head of growth"
+vars.topic = "cutting the onboarding checklist"
+vars.facts = """- The onboarding checklist went from 11 steps to 4.
+- Trial-to-paid conversion rose from 9% to 13% the following quarter.
+- Support tickets in week one fell by about a third."""
+
+[[cases]]
+id = "event-recap"
+vars.author = "a marketing lead who spoke at a conference"
+vars.topic = "the question the audience asked most"
+vars.facts = """- Around 200 people attended the session.
+- The most asked question was how to measure brand campaigns without last-click attribution.
+- My answer: run geo holdout tests and watch branded search."""

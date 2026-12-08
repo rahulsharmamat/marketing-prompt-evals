@@ -1,0 +1,42 @@
+name = "email-subject-lines"
+description = "Five subject lines that fit in an inbox preview and avoid common spam-filter triggers."
+
+prompt = """Write 5 email subject lines for {brand}.
+
+Email: {email}
+Audience: {audience}
+
+Rules:
+- One subject line per line, no numbering, no quotation marks.
+- Each under 60 characters so it isn't cut off in most inboxes.
+- No ALL-CAPS words, no exclamation marks, no "free" or "act now".
+- Use only facts from the email.
+Return only the 5 lines."""
+
+checks = [
+  { type = "line_count", min = 5, max = 5 },
+  { type = "max_line_chars", value = 60 },
+  { type = "not_regex", value = "!" },
+  { type = "not_regex", value = "(?-i:\\b[A-Z]{4,}\\b)" },
+  { type = "must_not_include", values = ["free", "act now", "limited time", "guaranteed", "100%", "click here"] },
+  { type = "not_regex", value = "^\\s*(\\d+[.)]|[-*•])\\s" },
+  { type = "no_new_numbers", from = ["email"] },
+]
+
+[[cases]]
+id = "webinar-invite"
+vars.brand = "a B2B analytics startup"
+vars.email = "Invitation to a 45-minute webinar on Thursday about building a marketing dashboard in Looker Studio. Live Q&A at the end. Recording sent to everyone who registers."
+vars.audience = "marketing managers at mid-size companies"
+
+[[cases]]
+id = "cart-reminder"
+vars.brand = "an Indian D2C skincare brand"
+vars.email = "Reminder that items are still in the cart. Cart is saved for 7 days. Cash on delivery available on orders above ₹499."
+vars.audience = "first-time shoppers"
+
+[[cases]]
+id = "newsletter-issue"
+vars.brand = "a weekly AI-for-marketers newsletter"
+vars.email = "This week: three AI tools that cut video editing time, a teardown of a viral LinkedIn carousel, and one prompt for writing case studies."
+vars.audience = "content marketers"
